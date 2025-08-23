@@ -293,7 +293,7 @@ public class WSDL2Apex {
     /**
      * @return a mapping between the namespace and the suggested name of the apex class
      */
-    public HashMap<String, String> getResultFromParse() {
+    public LinkedHashMap<String, String> getResultFromParse() {
         return result.getMapping();
     }
 

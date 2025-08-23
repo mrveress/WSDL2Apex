@@ -7,7 +7,7 @@
  ******************************************************************************/
 package com.salesforce.ide.wsdl2apex.core;
 
-import java.util.Iterator;
+import java.util.*;
 
 import com.sforce.ws.ConnectionException;
 import com.sforce.ws.wsdl.*;
@@ -61,9 +61,13 @@ abstract class BindingClass extends AClass {
 
         addHeaders(binding);
 
+        List<Operation> ops = new ArrayList<Operation>();
         Iterator<Operation> operations = definitions.getPortType().getOperations();
         while (operations.hasNext()) {
-            Operation operation = operations.next();
+            ops.add(operations.next());
+        }
+        ops.sort(Comparator.comparing(o -> o.getName().getLocalPart()));
+        for (Operation operation : ops) {
             addOperation(pkg, binding, operation);
         }
 
@@ -74,9 +78,13 @@ abstract class BindingClass extends AClass {
             throws ConnectionException, CalloutException;
 
     private void addHeaders(Binding binding) throws ConnectionException, CalloutException {
+        List<Part> parts = new ArrayList<Part>();
         Iterator<Part> it = binding.getAllHeaders();
         while (it.hasNext()) {
-            Part part = it.next();
+            parts.add(it.next());
+        }
+        parts.sort(Comparator.comparing(Part::getName));
+        for (Part part : parts) {
             ComplexType type = getType(part);
             String apextype = getApexType(type).getAsApex();
             fields.add(new AField("public", apextype, typeMapper.getSafeName(part.getName()), null));

@@ -11,7 +11,7 @@ import com.google.common.collect.Maps;
 import com.sforce.ws.ConnectionException;
 import com.sforce.ws.wsdl.*;
 
-import java.util.HashMap;
+import java.util.*;
 
 /**
  * APackage
@@ -34,7 +34,9 @@ public class APackage extends ABase {
     }
 
     public void load(Schema schema) throws CalloutException, ConnectionException {
-        for (ComplexType ct : schema.getComplexTypes()) {
+        List<ComplexType> types = new ArrayList<ComplexType>(schema.getComplexTypes());
+        types.sort(Comparator.comparing(ComplexType::getName, Comparator.nullsFirst(String::compareTo)));
+        for (ComplexType ct : types) {
             AClass aclass = new ComplexTypeClass(ct, definitions, typeMapper);
             addClass(aclass);
         }

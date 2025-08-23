@@ -212,7 +212,7 @@ public class WSDL2Apex {
     public static class AnalysisResult {
         private ArrayList<String> messages = new ArrayList<String>();
         private boolean success;
-        private HashMap<String, String> mapping = new HashMap<String, String>();
+        private LinkedHashMap<String, String> mapping = new LinkedHashMap<String, String>();
 
         public ArrayList<String> getMessages() {
             return messages;
@@ -222,7 +222,7 @@ public class WSDL2Apex {
             return success;
         }
 
-        public HashMap<String, String> getMapping() {
+        public LinkedHashMap<String, String> getMapping() {
             return mapping;
         }
 
@@ -327,7 +327,7 @@ public class WSDL2Apex {
      * @throws CalloutException
      */
     private void doGenerate(Boolean async) throws CalloutException {
-        HashMap<String, String> inputMap = new HashMap<String, String>();
+        LinkedHashMap<String, String> inputMap = result.getMapping();
         //get the targetnamesapces
         inputMap = result.getMapping();
         HashMap<String, APackage> packageMap;

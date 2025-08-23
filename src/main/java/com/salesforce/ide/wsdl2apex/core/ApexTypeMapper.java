@@ -7,9 +7,7 @@
  ******************************************************************************/
 package com.salesforce.ide.wsdl2apex.core;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
+import java.util.*;
 
 import javax.xml.namespace.QName;
 
@@ -29,7 +27,7 @@ public class ApexTypeMapper {
     private static final HashSet<String> keywords = keywords();
     private static final HashMap<QName, ApexTypeName> xmlToApexMap = getXmlApexMapping();
 
-    private final HashMap<String, String> namespaceMap = new HashMap<String, String>();
+    private final Map<String, String> namespaceMap = Maps.newLinkedHashMap();
 
     private static final String STRING = "String";
     private static final String BOOLEAN = "Boolean";
@@ -43,7 +41,7 @@ public class ApexTypeMapper {
     private static final ApexTypeName APEX_STRING = new ApexTypeName(null, STRING, false);
 
     private static HashSet<String> reserved() {
-        HashSet<String> s = new HashSet<String>();
+        HashSet<String> s = new HashSet<>();
         s.add("array");
         s.add("activate");
         s.add("any");
@@ -103,7 +101,7 @@ public class ApexTypeMapper {
     }
 
     private static HashSet<String> keywords() {
-        HashSet<String> keywords = new HashSet<String>();
+        HashSet<String> keywords = new HashSet<>();
         keywords.add("currency");
         keywords.add("date");
         keywords.add("time");

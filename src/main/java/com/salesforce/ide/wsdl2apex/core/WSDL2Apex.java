@@ -244,22 +244,47 @@ public class WSDL2Apex {
     private static Packages parseWsdl(String wsdlFile, ApexTypeMapper mapper, WSDL2ApexOptions options)
             throws CalloutException {
         Packages packages = null;
+        Map<String, ComplexType> allComplexTypes = new HashMap<>();
+        
         try {
             Definitions definitions = WsdlFactory.createFromString(wsdlFile);
             Types types = definitions.getTypes();
             packages = new Packages(definitions, mapper);
 
             if (types != null) {
+                // Collect all complex types from all schemas first to avoid duplicates
                 for (Schema schema : types.getSchemas()) {
-                    String packageName = mapper.getPackageName(schema.getTargetNamespace());
+                    for (ComplexType ct : schema.getComplexTypes()) {
+                        if (ct.getName() != null) {
+                            allComplexTypes.put(ct.getName(), ct);
+                        }
+                    }
+                }
+                
+                // Now create classes from the consolidated complex types
+                for (ComplexType ct : allComplexTypes.values()) {
+                    String packageName = mapper.getPackageName(definitions.getTargetNamespace());
                     APackage pkg = packages.getPackage(packageName);
-                    pkg.load(schema); //for each complex type, create a class.  
+                    AClass aclass = new ComplexTypeClass(ct, definitions, mapper);
+                    pkg.addClass(aclass);
                 }
             }
 
             String packageName = mapper.getPackageName(definitions.getTargetNamespace());
             APackage pkg = packages.getPackage(packageName);
-            pkg.load(definitions.getBinding());
+            
+            // Check if there's a naming conflict between complexTypes and port name
+            String portName = definitions.getService().getPort().getName();
+            if (allComplexTypes.containsKey(portName)) {
+                // Rename the port-based class to avoid conflict
+                String newPortName = portName + "Port";
+                // Create a custom binding class with the renamed port name
+                AClass bindingClass = new CustomBindingClass(definitions, mapper, newPortName);
+                pkg.addClass(bindingClass);
+            } else {
+                // Use the original binding loading logic
+                pkg.load(definitions.getBinding());
+            }
 
             if (options.shouldGenerateSyncStub()) {
                 StringBuilder result = new StringBuilder(packageName.length()).append(packageName);

@@ -205,6 +205,7 @@ public class ApexTypeMapper {
                 { "dateTime", DATE_TIME }, { "time", DATE_TIME }, { "date", DATE },
 
                 { "base64Binary", STRING }, { "anyURI", STRING }, { "QName", STRING }, { "NOTATION", STRING },
+                { "anyType", STRING },
 
                 { "normalizedString", STRING }, { "token", STRING }, { "language", STRING }, { "NMTOKEN", STRING },
                 { "NMTOKENS", STRING }, { "Name", STRING }, { "NCName", STRING },

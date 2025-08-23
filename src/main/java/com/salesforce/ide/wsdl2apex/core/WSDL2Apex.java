@@ -244,7 +244,7 @@ public class WSDL2Apex {
     private static Packages parseWsdl(String wsdlFile, ApexTypeMapper mapper, WSDL2ApexOptions options)
             throws CalloutException {
         Packages packages = null;
-        Map<String, ComplexType> allComplexTypes = new HashMap<>();
+        Map<String, ComplexType> allComplexTypes = new LinkedHashMap<>(); // Use LinkedHashMap to maintain order
         
         try {
             Definitions definitions = WsdlFactory.createFromString(wsdlFile);
@@ -252,17 +252,22 @@ public class WSDL2Apex {
             packages = new Packages(definitions, mapper);
 
             if (types != null) {
-                // Collect all complex types from all schemas first to avoid duplicates
+                // Collect all complex types from all schemas in order to avoid duplicates
+                // Use LinkedHashMap to maintain the order they appear in the schemas
                 for (Schema schema : types.getSchemas()) {
                     for (ComplexType ct : schema.getComplexTypes()) {
-                        if (ct.getName() != null) {
+                        if (ct.getName() != null && !allComplexTypes.containsKey(ct.getName())) {
                             allComplexTypes.put(ct.getName(), ct);
                         }
                     }
                 }
                 
-                // Now create classes from the consolidated complex types
-                for (ComplexType ct : allComplexTypes.values()) {
+                // Sort complex types alphabetically by name, just like the original code did
+                List<ComplexType> sortedTypes = new ArrayList<>(allComplexTypes.values());
+                sortedTypes.sort(Comparator.comparing(ComplexType::getName, Comparator.nullsFirst(String::compareTo)));
+                
+                // Now create classes from the sorted complex types
+                for (ComplexType ct : sortedTypes) {
                     String packageName = mapper.getPackageName(definitions.getTargetNamespace());
                     APackage pkg = packages.getPackage(packageName);
                     AClass aclass = new ComplexTypeClass(ct, definitions, mapper);
